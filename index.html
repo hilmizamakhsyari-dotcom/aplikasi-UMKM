@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudioUMKM AI — Studio Foto Produk Branding</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#4f46e5',
+                            600: '#4338ca',
+                            700: '#3730a3',
+                            900: '#1e1b4b',
+                        }
+                    },
+                    keyframes: {
+                        shimmer: {
+                            '0%': { transform: 'translateX(-100%)' },
+                            '100%': { transform: 'translateX(100%)' }
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(6px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        }
+                    },
+                    animation: {
+                        shimmer: 'shimmer 1.8s infinite',
+                        fadeIn: 'fadeIn 0.3s ease-out forwards'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Pastikan class hidden selalu menang atas utility display seperti flex */
+        .hidden {
+            display: none !important;
+        }
+        /* Haluskan scrollbar pada galeri dan daftar preset */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* Pola grid halus untuk area viewfinder studio */
+        .studio-grid-bg {
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- =========================================================
+         HEADER / NAVBAR
+         ========================================================= -->
+    <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Brand Identity -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm shadow-indigo-200 shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">StudioUMKM AI</h1>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                            Untuk UMKM
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 hidden sm:block">Ubah prompt simpel jadi foto produk siap jual</p>
+                </div>
+            </div>
+
+            <!-- Status, API Key Opsional & Reset -->
+            <div class="flex items-center gap-2 sm:gap-2.5">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="hidden xs:inline">Studio Aktif</span>
+                </span>
+                <button id="btnOpenApiModal" type="button" title="Pengaturan API Key (Opsional)"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z" />
+                    </svg>
+                    <span class="hidden sm:inline">API Key</span>
+                </button>
+                <button id="btnResetAll" type="button" title="Mulai baru"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                    </svg>
+                    <span class="hidden sm:inline">Reset</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         MAIN WORKSPACE
+         ========================================================= -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+            <!-- =====================================================
+                 KOLOM KIRI: KONTROL STUDIO (5 KOLOM)
+                 ===================================================== -->
+            <section class="lg:col-span-5 space-y-5">
+                <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-6">
+
+                    <!-- LANGKAH 1: PROMPT SIMPEL -->
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <label for="promptInput" class="flex items-center gap-2 text-sm font-semibold text-slate-800">
+                                <span class="w-5 h-5 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+                                Ceritakan Produk Anda
+                            </label>
+                            <span class="text-[11px] font-medium text-slate-400">Tulis singkat saja</span>
+                        </div>
+
+                        <div class="relative">
+                            <textarea
+                                id="promptInput"
+                                rows="3"
+                                placeholder="Contoh: Botol kopi susu gula aren dengan es batu, atau keripik pisang coklat kemasan pouch..."
+                                class="w-full rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3.5 text-sm text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition-all resize-none"
+                            ></textarea>
+                        </div>
+
+                        <!-- Contoh Prompt Simpel (Quick Chips) -->
+                        <div class="space-y-1.5">
+                            <p class="text-[11px] font-medium text-slate-500">Coba prompt simpel:</p>
+                            <div id="exampleChips" class="flex flex-wrap gap-1.5">
+                                <button type="button" data-prompt="Botol kopi susu gula aren kekinian" class="prompt-chip px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-xs font-medium text-slate-600 transition-colors">
+                                    ☕ Kopi Susu Botol
+                                </button>
+                                <button type="button" data-prompt="Keripik pisang lumer coklat dalam kemasan standing pouch" class="prompt-chip px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-xs font-medium text-slate-600 transition-colors">
+                                    🍌 Keripik Pisang
+                                </button>
+                                <button type="button" data-prompt="Botol kaca serum wajah glowing warna amber minimalis" class="prompt-chip px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-xs font-medium text-slate-600 transition-colors">
+                                    ✨ Serum Skincare
+                                </button>
+                                <button type="button" data-prompt="Sambal cumi pedas dalam toples kaca tutup hitam" class="prompt-chip px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-xs font-medium text-slate-600 transition-colors">
+                                    🌶️ Sambal Toples
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- LANGKAH 2: UNGGAH FOTO PRODUK ASLI (OPSIONAL) -->
+                    <div class="space-y-2.5 pt-1 border-t border-slate-100">
+                        <div class="flex items-center justify-between">
+                            <span class="flex items-center gap-2 text-sm font-semibold text-slate-800">
+                                <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center">2</span>
+                                Foto Produk Asli
+                            </span>
+                            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">Opsional</span>
+                        </div>
+
+                        <!-- Dropzone Upload -->
+                        <div id="uploadDropzone"
+                            class="relative group rounded-2xl border-2 border-dashed border-slate-200 hover:border-indigo-400 bg-slate-50/50 hover:bg-indigo-50/30 p-4 transition-all cursor-pointer">
+                            <input id="fileInput" type="file" accept="image/*" class="hidden">
+
+                            <!-- State Belum Ada Foto -->
+                            <div id="uploadEmptyState" class="flex items-center gap-3.5">
+                                <div class="w-11 h-11 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-400 group-hover:text-indigo-600 group-hover:border-indigo-200 shadow-sm transition-colors shrink-0">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                                    </svg>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-700 transition-colors">
+                                        Unggah foto HP produk Anda
+                                    </p>
+                                    <p class="text-[11px] text-slate-500 leading-relaxed">
+                                        AI akan menjaga produk asli &amp; mengganti latarnya jadi studio profesional.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- State Foto Sudah Diunggah -->
+                            <div id="uploadPreviewState" class="hidden flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <img id="uploadedThumb" src="" alt="Preview produk" class="w-14 h-14 rounded-xl object-cover border border-slate-200 bg-white shrink-0">
+                                    <div class="min-w-0">
+                                        <p id="uploadedFileName" class="text-xs font-semibold text-slate-800 truncate">produk.jpg</p>
+                                        <p class="text-[11px] text-emerald-600 font-medium flex items-center gap-1 mt-0.5">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                                            </svg>
+                                            Siap dipoles ke studio
+                                        </p>
+                                    </div>
+                                </div>
+                                <button id="btnRemoveUpload" type="button"
+                                    class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0"
+                                    title="Hapus foto">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- LANGKAH 3: PILIH GAYA STUDIO -->
+                    <div class="space-y-2.5 pt-1 border-t border-slate-100">
+                        <div class="flex items-center justify-between">
+                            <span class="flex items-center gap-2 text-sm font-semibold text-slate-800">
+                                <span class="w-5 h-5 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+                                Pilih Gaya Studio
+                            </span>
+                            <span id="selectedStyleLabel" class="text-xs font-medium text-indigo-600">Minimalis Bersih</span>
+                        </div>
+
+                        <div id="styleGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                            <!-- Diisi otomatis via JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- LANGKAH 4: RASIO & PENINGKAT PROMPT OTOMATIS -->
+                    <div class="space-y-4 pt-1 border-t border-slate-100">
+                        <!-- Rasio Foto -->
+                        <div class="space-y-2">
+                            <span class="text-xs font-semibold text-slate-700">Ukuran / Rasio Foto</span>
+                            <div id="ratioGrid" class="grid grid-cols-4 gap-2">
+                                <button type="button" data-ratio="1:1" class="ratio-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl border text-xs font-semibold transition-all">
+                                    <span>1:1</span>
+                                    <span class="text-[10px] font-normal opacity-75">Katalog</span>
+                                </button>
+                                <button type="button" data-ratio="3:4" class="ratio-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl border text-xs font-semibold transition-all">
+                                    <span>3:4</span>
+                                    <span class="text-[10px] font-normal opacity-75">IG Feed</span>
+                                </button>
+                                <button type="button" data-ratio="9:16" class="ratio-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl border text-xs font-semibold transition-all">
+                                    <span>9:16</span>
+                                    <span class="text-[10px] font-normal opacity-75">Story</span>
+                                </button>
+                                <button type="button" data-ratio="16:9" class="ratio-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl border text-xs font-semibold transition-all">
+                                    <span>16:9</span>
+                                    <span class="text-[10px] font-normal opacity-75">Banner</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Toggle Smart Prompt Enhancer -->
+                        <label class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-indigo-50/60 border border-indigo-100 cursor-pointer select-none">
+                            <div class="min-w-0">
+                                <p class="text-xs font-semibold text-indigo-950 flex items-center gap-1.5">
+                                    <svg class="w-3.5 h-3.5 text-indigo-600 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                    </svg>
+                                    Otomatis Sempurnakan Prompt Simpel
+                                </p>
+                                <p class="text-[11px] text-indigo-700/80 mt-0.5">
+                                    AI meracik pencahayaan &amp; komposisi profesional dari kata singkat Anda
+                                </p>
+                            </div>
+                            <input id="autoEnhanceToggle" type="checkbox" checked class="sr-only peer">
+                            <div class="relative w-10 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600 shrink-0"></div>
+                        </label>
+                    </div>
+
+                    <!-- TOMBOL UTAMA: GENERATE -->
+                    <button id="btnGenerate" type="button"
+                        class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 active:scale-[0.99] text-white font-semibold text-sm shadow-lg shadow-indigo-600/20 flex items-center justify-center gap-2 transition-all disabled:opacity-60 disabled:cursor-not-allowed">
+                        <svg id="btnGenerateIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
+                        </svg>
+                        <span id="btnGenerateText">Buat Foto Studio</span>
+                    </button>
+
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 KOLOM KANAN: PANGGUNG HASIL & REVISI CEPAT (7 KOLOM)
+                 ===================================================== -->
+            <section class="lg:col-span-7 space-y-5">
+                <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+
+                    <!-- Toolbar Atas Preview -->
+                    <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/50">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-slate-300" id="stageStatusDot"></span>
+                            <h2 class="text-xs sm:text-sm font-semibold text-slate-700" id="stageStatusTitle">Preview Studio</h2>
+                        </div>
+
+                        <!-- Kontrol Sebelum/Sesudah (hanya muncul jika berasal dari foto upload) -->
+                        <div id="compareToggleWrap" class="hidden flex items-center bg-slate-200/70 p-0.5 rounded-xl">
+                            <button id="btnShowAfter" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-slate-900 shadow-sm transition-all">
+                                Hasil Studio
+                            </button>
+                            <button id="btnShowBefore" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                                Foto Asli
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Banner Error Inline (Jika terjadi kendala API) -->
+                    <div id="inlineErrorBanner" class="hidden mx-5 sm:mx-6 mt-4 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 flex items-start justify-between gap-3">
+                        <div class="flex items-start gap-2.5 min-w-0">
+                            <svg class="w-5 h-5 text-rose-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                            </svg>
+                            <div class="min-w-0">
+                                <p class="text-xs font-semibold text-rose-900">Gagal memproses foto</p>
+                                <p id="inlineErrorText" class="text-xs text-rose-700 mt-0.5 break-words"></p>
+                            </div>
+                        </div>
+                        <button id="btnDismissError" type="button" class="text-rose-400 hover:text-rose-700 p-1 rounded-lg shrink-0" title="Tutup pesan">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Area Utama Viewfinder -->
+                    <div class="p-5 sm:p-6">
+                        <div id="studioCanvasWrap"
+                            class="relative w-full min-h-[340px] sm:min-h-[440px] rounded-2xl bg-slate-100/80 studio-grid-bg border border-slate-200/80 flex items-center justify-center overflow-hidden">
+
+                            <!-- 1. EMPTY STATE -->
+                            <div id="emptyStage" class="text-center max-w-sm px-6 py-10 space-y-4">
+                                <div class="w-16 h-16 mx-auto rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center text-indigo-500">
+                                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                                    </svg>
+                                </div>
+                                <div class="space-y-1.5">
+                                    <h3 class="text-base font-bold text-slate-800">Siap Memotret Produk Anda</h3>
+                                    <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                                        Tulis nama produk di sebelah kiri (atau unggah foto mentah dari HP), pilih gaya studio, lalu klik <strong>Buat Foto Studio</strong>.
+                                    </p>
+                                </div>
+                                <div class="pt-2 flex flex-wrap justify-center gap-2 text-[11px] font-medium text-slate-500">
+                                    <span class="px-2.5 py-1 rounded-full bg-white border border-slate-200">⚡ Prompt Simpel</span>
+                                    <span class="px-2.5 py-1 rounded-full bg-white border border-slate-200">💡 Pencahayaan Studio</span>
+                                    <span class="px-2.5 py-1 rounded-full bg-white border border-slate-200">🛍️ Siap Marketplace</span>
+                                </div>
+                            </div>
+
+                            <!-- 2. LOADING STATE -->
+                            <div id="loadingStage" class="hidden absolute inset-0 bg-white/90 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-20">
+                                <div class="relative w-20 h-20 mb-5">
+                                    <div class="absolute inset-0 rounded-full border-4 border-indigo-100"></div>
+                                    <div class="absolute inset-0 rounded-full border-4 border-indigo-600 border-t-transparent animate-spin"></div>
+                                    <div class="absolute inset-0 flex items-center justify-center text-indigo-600">
+                                        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+                                        </svg>
+                                    </div>
+                                </div>
+                                <p id="loadingStepTitle" class="text-sm font-bold text-slate-800">Menyiapkan konsep studio...</p>
+                                <p id="loadingStepSubtitle" class="text-xs text-slate-500 mt-1 max-w-xs">
+                                    AI sedang menata pencahayaan, bayangan, dan latar belakang untuk produk Anda.
+                                </p>
+                            </div>
+
+                            <!-- 3. RESULT IMAGE -->
+                            <div id="resultStage" class="hidden w-full h-full flex items-center justify-center p-2 sm:p-4 animate-fadeIn">
+                                <img id="resultImage" src="" alt="Hasil foto produk studio"
+                                    class="max-h-[520px] w-auto max-w-full rounded-xl shadow-md object-contain cursor-zoom-in transition-transform duration-300 hover:scale-[1.01]">
+                            </div>
+                        </div>
+
+                        <!-- BAR AKSI HASIL FOTO (Hanya tampil jika sudah ada hasil) -->
+                        <div id="resultActionsBar" class="hidden mt-4 space-y-4 animate-fadeIn">
+
+                            <!-- Tombol Unduh, Variasi, Salin Prompt -->
+                            <div class="flex flex-wrap items-center justify-between gap-2.5">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button id="btnDownload" type="button"
+                                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition-all">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                                        </svg>
+                                        Unduh Foto
+                                    </button>
+
+                                    <button id="btnRegenerate" type="button"
+                                        class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition-all">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                                        </svg>
+                                        Variasi Baru
+                                    </button>
+                                </div>
+
+                                <button id="btnCopyPrompt" type="button"
+                                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-indigo-700 hover:bg-indigo-50 transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+                                    </svg>
+                                    Salin Prompt Studio
+                                </button>
+                            </div>
+
+                            <!-- PANEL REVISI CEPAT (MULTI-TURN IMAGE EDITING) -->
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <p class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                                        <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
+                                        </svg>
+                                        Revisi Cepat Foto Ini
+                                    </p>
+                                    <span class="text-[11px] text-slate-400">Edit langsung tanpa ulang dari awal</span>
+                                </div>
+
+                                <form id="editForm" class="flex gap-2">
+                                    <input id="editInput" type="text"
+                                        placeholder="Misal: ganti background jadi warna krem hangat, tambah cahaya matahari..."
+                                        class="flex-1 min-w-0 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition-all">
+                                    <button id="btnApplyEdit" type="submit"
+                                        class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition-colors shrink-0 disabled:opacity-60">
+                                        Ubah
+                                    </button>
+                                </form>
+
+                                <!-- Saran Revisi 1 Klik -->
+                                <div class="flex flex-wrap gap-1.5">
+                                    <button type="button" data-edit="Buat pencahayaan lebih cerah dan bersih seperti foto iklan profesional" class="quick-edit-chip px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-700 text-[11px] font-medium text-slate-600 transition-colors">
+                                        ☀️ Lebih Cerah
+                                    </button>
+                                    <button type="button" data-edit="Ganti alas produk menjadi meja marmer putih elegan dengan bayangan lembut" class="quick-edit-chip px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-700 text-[11px] font-medium text-slate-600 transition-colors">
+                                        🪨 Alas Marmer
+                                    </button>
+                                    <button type="button" data-edit="Tambahkan properti dekorasi natural yang serasi di sekitar produk dengan latar bokeh lembut" class="quick-edit-chip px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-700 text-[11px] font-medium text-slate-600 transition-colors">
+                                        🌿 Tambah Properti
+                                    </button>
+                                    <button type="button" data-edit="Ganti latar belakang menjadi warna putih polos sangat bersih untuk katalog marketplace" class="quick-edit-chip px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-700 text-[11px] font-medium text-slate-600 transition-colors">
+                                        ⬜ Latar Putih Polos
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Detail Prompt Studio yang Digunakan (Collapsible) -->
+                            <details class="group rounded-2xl border border-slate-200/70 bg-white px-4 py-2.5">
+                                <summary class="flex items-center justify-between cursor-pointer text-xs font-medium text-slate-500 hover:text-slate-800 list-none">
+                                    <span>Lihat racikan prompt studio AI</span>
+                                    <svg class="w-4 h-4 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                                    </svg>
+                                </summary>
+                                <p id="usedPromptPreview" class="mt-2 pt-2 border-t border-slate-100 text-[11px] leading-relaxed text-slate-600 font-mono break-words"></p>
+                            </details>
+                        </div>
+                    </div>
+
+                    <!-- GALERI RIWAYAT SESI -->
+                    <div id="gallerySection" class="hidden border-t border-slate-100 bg-slate-50/60 px-5 py-4">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <h3 class="text-xs font-semibold text-slate-700">Hasil Sesi Ini (<span id="galleryCount">0</span>)</h3>
+                            <span class="text-[11px] text-slate-400">Klik foto untuk melihat &amp; mengedit</span>
+                        </div>
+                        <div id="galleryStrip" class="flex gap-2.5 overflow-x-auto pb-1 no-scrollbar">
+                            <!-- Thumbnail riwayat muncul di sini -->
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- =========================================================
+         LIGHTBOX MODAL (ZOOM GAMBAR)
+         ========================================================= -->
+    <div id="lightboxModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <button id="btnCloseLightbox" type="button"
+            class="absolute top-4 right-4 p-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+            title="Tutup">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
+        <img id="lightboxImg" src="" alt="Tampilan penuh" class="max-w-full max-h-[90vh] rounded-2xl shadow-2xl object-contain">
+    </div>
+
+    <!-- =========================================================
+         API KEY SETTINGS MODAL (OPSIONAL UNTUK PENGGUNAAN MANDIRI)
+         ========================================================= -->
+    <div id="apiKeyModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-4 animate-fadeIn">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-slate-900">Pengaturan Gemini API Key</h3>
+                <button id="btnCloseApiModal" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 leading-relaxed">
+                Di lingkungan preview ini, studio biasanya bekerja otomatis tanpa API key tambahan. Jika Anda membuka file ini secara mandiri atau mendapat error autentikasi, masukkan Gemini API Key Anda di bawah ini.
+            </p>
+            <div class="space-y-1.5">
+                <label for="customApiKeyInput" class="text-xs font-semibold text-slate-700">Gemini API Key (Opsional)</label>
+                <input id="customApiKeyInput" type="password" placeholder="Kosongkan untuk mode otomatis..."
+                    class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none">
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button id="btnClearApiKey" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors">
+                    Gunakan Otomatis
+                </button>
+                <button id="btnSaveApiKey" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors">
+                    Simpan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         TOAST NOTIFICATION CONTAINER (Pengganti alert())
+         ========================================================= -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
+
+    <!-- =========================================================
+         APLIKASI JAVASCRIPT & INTEGRASI GEMINI API
+         ========================================================= -->
+    <script>
+        /**
+         * StudioUMKM AI - Single File Web App
+         * Menggunakan Gemini Flash untuk memperkaya prompt sederhana UMKM
+         * dan Gemini Image Generation dengan fallback otomatis lintas versi model.
+         */
+
+        // API key default kosong agar lingkungan Canvas dapat menyuntikkan kunci otomatis
+        const apiKey = "";
+        const TEXT_MODELS = ["gemini-3-flash-preview", "gemini-2.5-flash"];
+        const IMAGE_MODELS = [
+            "gemini-3.1-flash-image",
+            "gemini-3.1-flash-image-preview",
+            "gemini-2.5-flash-image-preview",
+            "gemini-2.5-flash-image"
+        ];
+
+        // Daftar preset gaya foto studio khusus kebutuhan branding UMKM
+        const STUDIO_STYLES = [
+            {
+                id: "minimalist",
+                name: "Minimalis Bersih",
+                emoji: "🤍",
+                shortDesc: "Podium bersih & soft light",
+                promptDirective: "clean minimalist commercial product studio photography, placed on a smooth matte warm white geometric podium, soft diffused studio softbox lighting, subtle natural contact shadows, crisp focus, high-end brand lookbook aesthetic"
+            },
+            {
+                id: "natural",
+                name: "Estetik Natural",
+                emoji: "🌿",
+                shortDesc: "Kayu & cahaya pagi",
+                promptDirective: "warm organic natural product photography, placed on a textured light oak wooden surface, warm morning sunlight casting gentle botanical leaf shadows on a soft beige wall, tasteful minimalist natural props, artisanal Indonesian UMKM brand vibe"
+            },
+            {
+                id: "luxury",
+                name: "Mewah & Elegan",
+                emoji: "✨",
+                shortDesc: "Marmer gelap & dramatis",
+                promptDirective: "luxury high-end commercial studio photography, placed on dark honed marble surface with subtle warm golden rim lighting, dramatic moody studio spotlight, crisp reflections, premium editorial packaging photography"
+            },
+            {
+                id: "marketplace",
+                name: "Katalog Toko",
+                emoji: "🛍️",
+                shortDesc: "Fokus produk siap jual",
+                promptDirective: "ultra-clean e-commerce marketplace product photography, centered hero product shot on pure bright light-gray-to-white seamless studio sweep background, even shadowless softbox lighting, ultra sharp product details, ideal for Shopee and Tokopedia listing"
+            },
+            {
+                id: "cafe",
+                name: "Suasana Kafe",
+                emoji: "☕",
+                shortDesc: "Meja kafe bokeh hangat",
+                promptDirective: "cozy modern cafe lifestyle product photography, resting on a stylish terrazzo cafe table, warm ambient golden-hour window light, creamy shallow depth-of-field bokeh background, inviting artisanal atmosphere"
+            },
+            {
+                id: "vibrant",
+                name: "Segar & Ceria",
+                emoji: "🎨",
+                shortDesc: "Pastel pop & ceria",
+                promptDirective: "fresh vibrant modern brand campaign photography, pastel color-blocked geometric studio set with complementary soft colors, bright crisp commercial strobe lighting, playful clean shadows, eye-catching social media ad style"
+            }
+        ];
+
+        // State utama aplikasi
+        const appState = {
+            selectedStyleId: "minimalist",
+            selectedRatio: "1:1",
+            uploadedImage: null, // { base64, mimeType, dataUrl, fileName }
+            isGenerating: false,
+            gallery: [], // Array item hasil
+            activeItemId: null,
+            viewingBefore: false,
+            customApiKey: "",
+            preferredImageModel: null // Menyimpan model gambar yang berhasil agar request selanjutnya lebih cepat
+        };
+
+        // Referensi elemen DOM
+        const dom = {
+            promptInput: document.getElementById("promptInput"),
+            uploadDropzone: document.getElementById("uploadDropzone"),
+            fileInput: document.getElementById("fileInput"),
+            uploadEmptyState: document.getElementById("uploadEmptyState"),
+            uploadPreviewState: document.getElementById("uploadPreviewState"),
+            uploadedThumb: document.getElementById("uploadedThumb"),
+            uploadedFileName: document.getElementById("uploadedFileName"),
+            btnRemoveUpload: document.getElementById("btnRemoveUpload"),
+            styleGrid: document.getElementById("styleGrid"),
+            selectedStyleLabel: document.getElementById("selectedStyleLabel"),
+            ratioGrid: document.getElementById("ratioGrid"),
+            autoEnhanceToggle: document.getElementById("autoEnhanceToggle"),
+            btnGenerate: document.getElementById("btnGenerate"),
+            btnGenerateText: document.getElementById("btnGenerateText"),
+            btnResetAll: document.getElementById("btnResetAll"),
+
+            stageStatusDot: document.getElementById("stageStatusDot"),
+            stageStatusTitle: document.getElementById("stageStatusTitle"),
+            compareToggleWrap: document.getElementById("compareToggleWrap"),
+            btnShowAfter: document.getElementById("btnShowAfter"),
+            btnShowBefore: document.getElementById("btnShowBefore"),
+
+            inlineErrorBanner: document.getElementById("inlineErrorBanner"),
+            inlineErrorText: document.getElementById("inlineErrorText"),
+            btnDismissError: document.getElementById("btnDismissError"),
+
+            emptyStage: document.getElementById("emptyStage"),
+            loadingStage: document.getElementById("loadingStage"),
+            loadingStepTitle: document.getElementById("loadingStepTitle"),
+            loadingStepSubtitle: document.getElementById("loadingStepSubtitle"),
+            resultStage: document.getElementById("resultStage"),
+            resultImage: document.getElementById("resultImage"),
+
+            resultActionsBar: document.getElementById("resultActionsBar"),
+            btnDownload: document.getElementById("btnDownload"),
+            btnRegenerate: document.getElementById("btnRegenerate"),
+            btnCopyPrompt: document.getElementById("btnCopyPrompt"),
+            usedPromptPreview: document.getElementById("usedPromptPreview"),
+
+            editForm: document.getElementById("editForm"),
+            editInput: document.getElementById("editInput"),
+            btnApplyEdit: document.getElementById("btnApplyEdit"),
+
+            gallerySection: document.getElementById("gallerySection"),
+            galleryCount: document.getElementById("galleryCount"),
+            galleryStrip: document.getElementById("galleryStrip"),
+
+            lightboxModal: document.getElementById("lightboxModal"),
+            lightboxImg: document.getElementById("lightboxImg"),
+            btnCloseLightbox: document.getElementById("btnCloseLightbox"),
+
+            btnOpenApiModal: document.getElementById("btnOpenApiModal"),
+            apiKeyModal: document.getElementById("apiKeyModal"),
+            btnCloseApiModal: document.getElementById("btnCloseApiModal"),
+            customApiKeyInput: document.getElementById("customApiKeyInput"),
+            btnSaveApiKey: document.getElementById("btnSaveApiKey"),
+            btnClearApiKey: document.getElementById("btnClearApiKey"),
+
+            toastContainer: document.getElementById("toastContainer")
+        };
+
+        /* =========================================================
+           UTILITY: TOAST, ERROR BANNER & API KEY HELPER
+           ========================================================= */
+        function getEffectiveApiKey() {
+            return (appState.customApiKey || apiKey || "").trim();
+        }
+
+        function showInlineError(message) {
+            dom.inlineErrorText.textContent = message;
+            dom.inlineErrorBanner.classList.remove("hidden");
+        }
+
+        function hideInlineError() {
+            dom.inlineErrorBanner.classList.add("hidden");
+        }
+
+        function showToast(message, type = "info") {
+            const toast = document.createElement("div");
+            const colorMap = {
+                info: "bg-slate-900 text-white border-slate-800",
+                success: "bg-emerald-600 text-white border-emerald-500",
+                error: "bg-rose-600 text-white border-rose-500",
+                warning: "bg-amber-500 text-white border-amber-400"
+            };
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2.5 animate-fadeIn ${colorMap[type] || colorMap.info}`;
+            toast.innerHTML = `<span class="flex-1">${escapeHtml(message)}</span>`;
+            dom.toastContainer.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transform = "translateY(8px)";
+                toast.style.transition = "all 0.25s ease";
+                setTimeout(() => toast.remove(), 260);
+            }, 3600);
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement("div");
+            div.textContent = String(str || "");
+            return div.innerHTML;
+        }
+
+        /* =========================================================
+           UTILITY: FETCH DENGAN EXPONENTIAL BACKOFF & SAFE JSON
+           ========================================================= */
+        async function fetchWithBackoff(url, options, maxRetries = 3) {
+            let delay = 1000;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, options);
+                    // Hanya retry untuk rate limit (429) atau error server sementara (5xx)
+                    if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        delay *= 2;
+                        continue;
+                    }
+                    return response;
+                } catch (networkErr) {
+                    if (attempt === maxRetries) {
+                        throw new Error("Koneksi ke server AI terputus. Periksa jaringan internet Anda lalu coba lagi.");
+                    }
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        async function safeParseJson(response) {
+            const rawText = await response.text().catch(() => "");
+            if (!rawText) return {};
+            try {
+                return JSON.parse(rawText);
+            } catch (_) {
+                return { error: { message: rawText.slice(0, 220) } };
+            }
+        }
+
+        /* =========================================================
+           UTILITY: EKSTRAK GAMBAR FINAL (ABAIKAN INTERMEDIATE THOUGHTS)
+           ========================================================= */
+        function extractFinalImagePart(modelContent) {
+            const parts = modelContent?.parts;
+            if (!Array.isArray(parts) || parts.length === 0) return null;
+
+            // Prioritaskan gambar final yang bukan thought/sketsa internal
+            for (let i = parts.length - 1; i >= 0; i--) {
+                const p = parts[i];
+                if (p?.inlineData?.data && !p.thought) {
+                    return p;
+                }
+            }
+            // Fallback ke inlineData pertama jika tidak ada penanda thought
+            return parts.find(p => p?.inlineData?.data) || null;
+        }
+
+        /* =========================================================
+           UTILITY: KOMPRESI & KONVERSI GAMBAR UPLOAD
+           ========================================================= */
+        function processUploadedFile(file) {
+            if (!file || !file.type.startsWith("image/")) {
+                showToast("Mohon pilih file gambar (JPG, PNG, atau WebP).", "warning");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const MAX_SIDE = 1280;
+                    let width = img.width;
+                    let height = img.height;
+                    if (width > MAX_SIDE || height > MAX_SIDE) {
+                        if (width > height) {
+                            height = Math.round((height * MAX_SIDE) / width);
+                            width = MAX_SIDE;
+                        } else {
+                            width = Math.round((width * MAX_SIDE) / height);
+                            height = MAX_SIDE;
+                        }
+                    }
+
+                    const canvas = document.createElement("canvas");
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext("2d");
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    const outputMime = file.type === "image/png" ? "image/png" : "image/jpeg";
+                    const dataUrl = canvas.toDataURL(outputMime, 0.9);
+                    const base64 = dataUrl.split(",")[1];
+
+                    appState.uploadedImage = {
+                        base64,
+                        mimeType: outputMime,
+                        dataUrl,
+                        fileName: file.name
+                    };
+
+                    dom.uploadedThumb.src = dataUrl;
+                    dom.uploadedFileName.textContent = file.name;
+                    dom.uploadEmptyState.classList.add("hidden");
+                    dom.uploadPreviewState.classList.remove("hidden");
+                    dom.uploadDropzone.classList.add("border-emerald-300", "bg-emerald-50/30");
+                    dom.uploadDropzone.classList.remove("border-slate-200");
+
+                    showToast("Foto produk siap digunakan sebagai referensi!", "success");
+                };
+                img.onerror = () => {
+                    showToast("Gagal membaca gambar. Coba pilih file lain.", "error");
+                };
+                img.src = e.target.result;
+            };
+            reader.onerror = () => {
+                showToast("Gagal membuka file gambar.", "error");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearUploadedImage() {
+            appState.uploadedImage = null;
+            dom.fileInput.value = "";
+            dom.uploadedThumb.src = "";
+            dom.uploadEmptyState.classList.remove("hidden");
+            dom.uploadPreviewState.classList.add("hidden");
+            dom.uploadDropzone.classList.remove("border-emerald-300", "bg-emerald-50/30");
+            dom.uploadDropzone.classList.add("border-slate-200");
+        }
+
+        /* =========================================================
+           RENDER UI: GAYA STUDIO & RASIO
+           ========================================================= */
+        function renderStyleGrid() {
+            dom.styleGrid.innerHTML = "";
+            STUDIO_STYLES.forEach(style => {
+                const isSelected = style.id === appState.selectedStyleId;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = `text-left p-2.5 rounded-2xl border transition-all flex flex-col gap-0.5 ${
+                    isSelected
+                        ? "border-indigo-600 bg-indigo-50/80 ring-2 ring-indigo-600/15"
+                        : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+                }`;
+                btn.innerHTML = `
+                    <div class="flex items-center justify-between w-full">
+                        <span class="text-base leading-none">${style.emoji}</span>
+                        ${isSelected ? '<span class="w-2 h-2 rounded-full bg-indigo-600"></span>' : ''}
+                    </div>
+                    <span class="text-xs font-semibold ${isSelected ? "text-indigo-950" : "text-slate-800"} mt-1 leading-tight">${style.name}</span>
+                    <span class="text-[10px] ${isSelected ? "text-indigo-700/80" : "text-slate-500"} leading-tight">${style.shortDesc}</span>
+                `;
+                btn.addEventListener("click", () => {
+                    appState.selectedStyleId = style.id;
+                    dom.selectedStyleLabel.textContent = style.name;
+                    renderStyleGrid();
+                });
+                dom.styleGrid.appendChild(btn);
+            });
+        }
+
+        function updateRatioButtons() {
+            const buttons = dom.ratioGrid.querySelectorAll(".ratio-btn");
+            buttons.forEach(btn => {
+                const isActive = btn.dataset.ratio === appState.selectedRatio;
+                if (isActive) {
+                    btn.classList.add("border-indigo-600", "bg-indigo-50", "text-indigo-800", "ring-2", "ring-indigo-600/15");
+                    btn.classList.remove("border-slate-200", "bg-white", "text-slate-600", "hover:bg-slate-50");
+                } else {
+                    btn.classList.remove("border-indigo-600", "bg-indigo-50", "text-indigo-800", "ring-2", "ring-indigo-600/15");
+                    btn.classList.add("border-slate-200", "bg-white", "text-slate-600", "hover:bg-slate-50");
+                }
+            });
+        }
+
+        /* =========================================================
+           AI ENGINE 1: MEMPERKAYA PROMPT SIMPEL (DENGAN FALLBACK)
+           ========================================================= */
+        async function buildStudioPrompt(simplePrompt, styleObj, hasReferenceImage) {
+            const fallbackPrompt = hasReferenceImage
+                ? `Professional commercial product photo featuring the exact product from the uploaded image. Keep the product's shape, colors, packaging, and label faithful and unchanged. Remove the original background completely and place the product in this scene: ${styleObj.promptDirective}. Additional user details: ${simplePrompt || "showcase the product attractively for branding"}. Photorealistic, crisp natural shadows, studio lighting, 8k commercial photography.`
+                : `Professional commercial product branding photography of ${simplePrompt}. ${styleObj.promptDirective}. Realistic Indonesian UMKM artisanal product aesthetics, appetizing and trustworthy presentation, clean modern packaging with balanced composition, shot on 85mm studio lens, photorealistic, sharp details, no garbled text.`;
+
+            if (!dom.autoEnhanceToggle.checked) {
+                return fallbackPrompt;
+            }
+
+            const key = getEffectiveApiKey();
+            const systemInstruction = hasReferenceImage
+                ? "You are an expert commercial product photographer for Indonesian UMKM brands. Convert the user's simple Indonesian input and chosen studio style into a single concise, vivid English prompt for an image-to-image model. CRITICAL: Always instruct the model to preserve the EXACT uploaded product, its shape, branding, and label faithfully while replacing the background, surface, props, and studio lighting seamlessly. Output ONLY the final image prompt paragraph without quotes or preamble."
+                : "You are an expert commercial product photographer for Indonesian UMKM brands. Convert the user's simple Indonesian product description and chosen studio style into a single concise, vivid English photography prompt. Make it look like an authentic, high-converting studio commercial photo (lighting, surface, subtle relevant props, composition, depth of field). Keep any packaging clean and realistic without messy gibberish text. Output ONLY the final image prompt paragraph without quotes or preamble.";
+
+            const userQuery = `Simple user input: "${simplePrompt || "Produk UMKM dari foto referensi"}"\nChosen studio style: ${styleObj.name} (${styleObj.promptDirective})`;
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: {
+                    parts: [{ text: systemInstruction }]
+                }
+            };
+
+            for (const modelName of TEXT_MODELS) {
+                try {
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(key)}`;
+                    const response = await fetchWithBackoff(url, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    }, 1);
+
+                    if (!response.ok) continue;
+
+                    const data = await safeParseJson(response);
+                    const enhanced = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+                    if (enhanced) return enhanced;
+                } catch (_) {
+                    // Lanjut ke model berikutnya atau fallback lokal
+                }
+            }
+
+            return fallbackPrompt;
+        }
+
+        /* =========================================================
+           AI ENGINE CORE: PANGGILAN GAMBAR DENGAN FALLBACK MODEL
+           ========================================================= */
+        async function requestImageGeneration(contents, aspectRatio) {
+            const key = getEffectiveApiKey();
+
+            // Urutkan model: prioritaskan model yang terakhir berhasil
+            const candidateModels = appState.preferredImageModel
+                ? [appState.preferredImageModel, ...IMAGE_MODELS.filter(m => m !== appState.preferredImageModel)]
+                : [...IMAGE_MODELS];
+
+            let lastErrorMessage = "Gagal menghubungi layanan studio AI.";
+
+            for (const modelName of candidateModels) {
+                // Coba dengan imageConfig dulu; jika ditolak (400 terkait imageConfig), coba tanpa imageConfig
+                const configsToTry = [
+                    {
+                        responseModalities: ["TEXT", "IMAGE"],
+                        imageConfig: { aspectRatio }
+                    },
+                    {
+                        responseModalities: ["TEXT", "IMAGE"]
+                    }
+                ];
+
+                for (let cfgIdx = 0; cfgIdx < configsToTry.length; cfgIdx++) {
+                    const generationConfig = configsToTry[cfgIdx];
+                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(key)}`;
+                    const payload = { contents, generationConfig };
+
+                    const response = await fetchWithBackoff(apiUrl, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    }, 2);
+
+                    const result = await safeParseJson(response);
+
+                    if (response.ok) {
+                        const modelContent = result?.candidates?.[0]?.content;
+                        const imagePart = extractFinalImagePart(modelContent);
+
+                        if (imagePart) {
+                            appState.preferredImageModel = modelName;
+                            return { modelName, modelContent, imagePart };
+                        }
+
+                        const textFeedback = modelContent?.parts?.find(p => p.text && !p.thought)?.text;
+                        lastErrorMessage = textFeedback || "AI tidak mengembalikan gambar. Coba perjelas sedikit deskripsi produk Anda.";
+                        break;
+                    }
+
+                    const errMsg = result?.error?.message || `HTTP ${response.status}`;
+                    lastErrorMessage = errMsg;
+
+                    // Jika error karena API key tidak valid/kosong di luar lingkungan Canvas, hentikan lebih cepat
+                    if (response.status === 401 || /api key/i.test(errMsg)) {
+                        throw new Error(`Autentikasi API bermasalah (${errMsg}). Klik tombol "API Key" di pojok kanan atas untuk memasukkan Gemini API Key Anda.`);
+                    }
+
+                    // Jika 400 dan kemungkinan karena parameter imageConfig tidak didukung model fallback, coba config ke-2
+                    if (response.status === 400 && cfgIdx === 0 && /imageConfig|aspectRatio|unknown name/i.test(errMsg)) {
+                        continue;
+                    }
+
+                    // Untuk 404/403/400 lainnya, pindah ke model fallback berikutnya
+                    break;
+                }
+            }
+
+            throw new Error(lastErrorMessage);
+        }
+
+        /* =========================================================
+           AI ENGINE 2: GENERASI FOTO STUDIO
+           ========================================================= */
+        async function generateProductPhoto() {
+            if (appState.isGenerating) return;
+
+            hideInlineError();
+            const rawPrompt = dom.promptInput.value.trim();
+            const hasRef = Boolean(appState.uploadedImage);
+
+            if (!rawPrompt && !hasRef) {
+                showToast("Tulis deskripsi singkat produk Anda atau unggah foto produk terlebih dahulu.", "warning");
+                dom.promptInput.focus();
+                return;
+            }
+
+            const styleObj = STUDIO_STYLES.find(s => s.id === appState.selectedStyleId) || STUDIO_STYLES[0];
+            setLoadingState(true, "Meracik konsep studio...", "Mengubah prompt simpel Anda menjadi arahan fotografi profesional.");
+
+            try {
+                // Tahap 1: Siapkan prompt studio terbaik
+                const finalPrompt = await buildStudioPrompt(rawPrompt, styleObj, hasRef);
+
+                // Tahap 2: Bangun payload gambar
+                setLoadingState(
+                    true,
+                    hasRef ? "Memotret ulang produk Anda..." : "Mengatur cahaya & memotret...",
+                    "Sedang menghasilkan foto branding beresolusi tinggi."
+                );
+
+                const userParts = [{ text: finalPrompt }];
+                if (hasRef) {
+                    userParts.push({
+                        inlineData: {
+                            mimeType: appState.uploadedImage.mimeType,
+                            data: appState.uploadedImage.base64
+                        }
+                    });
+                }
+
+                const initialUserTurn = { role: "user", parts: userParts };
+                const { modelContent, imagePart } = await requestImageGeneration(
+                    [initialUserTurn],
+                    appState.selectedRatio
+                );
+
+                const mimeType = imagePart.inlineData.mimeType || "image/png";
+                const base64Data = imagePart.inlineData.data;
+                const imageUrl = `data:${mimeType};base64,${base64Data}`;
+
+                // Pastikan role terisi rapi untuk riwayat multi-turn
+                const sanitizedModelTurn = {
+                    role: modelContent?.role || "model",
+                    parts: modelContent?.parts || [imagePart]
+                };
+
+                const newItem = {
+                    id: `item_${Date.now()}`,
+                    imageUrl,
+                    base64Data,
+                    mimeType,
+                    simplePrompt: rawPrompt || "Foto dari gambar unggahan",
+                    finalPrompt,
+                    styleName: styleObj.name,
+                    ratio: appState.selectedRatio,
+                    sourceImageDataUrl: hasRef ? appState.uploadedImage.dataUrl : null,
+                    chatHistory: [initialUserTurn, sanitizedModelTurn]
+                };
+
+                appState.gallery.unshift(newItem);
+                selectGalleryItem(newItem.id);
+                renderGallery();
+                showToast("Foto produk studio berhasil dibuat!", "success");
+
+            } catch (error) {
+                const msg = error?.message || "Terjadi kesalahan saat membuat foto. Silakan coba lagi.";
+                showInlineError(msg);
+                showToast(msg, "error");
+            } finally {
+                setLoadingState(false);
+            }
+        }
+
+        /* =========================================================
+           AI ENGINE 3: REVISI CEPAT MULTI-TURN (DENGAN FALLBACK SINGLE-TURN)
+           ========================================================= */
+        async function applyQuickEdit(editInstruction) {
+            if (appState.isGenerating) return;
+
+            hideInlineError();
+            const activeItem = appState.gallery.find(item => item.id === appState.activeItemId);
+            if (!activeItem) {
+                showToast("Belum ada foto yang dipilih untuk direvisi.", "warning");
+                return;
+            }
+
+            const instruction = (editInstruction || "").trim();
+            if (!instruction) {
+                showToast("Tulis perubahan yang Anda inginkan terlebih dahulu.", "warning");
+                dom.editInput.focus();
+                return;
+            }
+
+            setLoadingState(true, "Menerapkan revisi foto...", `Menyesuaikan foto: "${instruction}"`);
+
+            try {
+                const editPrompt = `Edit the previous product photo according to this instruction while keeping the main product faithful, recognizable, and maintaining professional commercial studio quality: ${instruction}`;
+                const nextUserTurn = {
+                    role: "user",
+                    parts: [{ text: editPrompt }]
+                };
+
+                const updatedHistory = [...activeItem.chatHistory, nextUserTurn];
+                let generationResult;
+                let finalHistory;
+
+                try {
+                    // Coba edit multi-turn dulu
+                    generationResult = await requestImageGeneration(updatedHistory, activeItem.ratio);
+                    finalHistory = [
+                        ...updatedHistory,
+                        {
+                            role: generationResult.modelContent?.role || "model",
+                            parts: generationResult.modelContent?.parts || [generationResult.imagePart]
+                        }
+                    ];
+                } catch (multiTurnErr) {
+                    // Jika gagal bukan karena autentikasi, fallback ke edit single-turn memakai gambar hasil aktif
+                    if (/autentikasi|api key/i.test(multiTurnErr.message || "")) {
+                        throw multiTurnErr;
+                    }
+                    const fallbackTurn = {
+                        role: "user",
+                        parts: [
+                            { text: editPrompt },
+                            {
+                                inlineData: {
+                                    mimeType: activeItem.mimeType,
+                                    data: activeItem.base64Data
+                                }
+                            }
+                        ]
+                    };
+                    generationResult = await requestImageGeneration([fallbackTurn], activeItem.ratio);
+                    finalHistory = [
+                        fallbackTurn,
+                        {
+                            role: generationResult.modelContent?.role || "model",
+                            parts: generationResult.modelContent?.parts || [generationResult.imagePart]
+                        }
+                    ];
+                }
+
+                const mimeType = generationResult.imagePart.inlineData.mimeType || "image/png";
+                const base64Data = generationResult.imagePart.inlineData.data;
+                const imageUrl = `data:${mimeType};base64,${base64Data}`;
+
+                const editedItem = {
+                    id: `item_${Date.now()}`,
+                    imageUrl,
+                    base64Data,
+                    mimeType,
+                    simplePrompt: `${activeItem.simplePrompt} (Revisi: ${instruction})`,
+                    finalPrompt: `${activeItem.finalPrompt}\n\n[Revisi]: ${instruction}`,
+                    styleName: activeItem.styleName,
+                    ratio: activeItem.ratio,
+                    sourceImageDataUrl: activeItem.sourceImageDataUrl,
+                    chatHistory: finalHistory
+                };
+
+                appState.gallery.unshift(editedItem);
+                dom.editInput.value = "";
+                selectGalleryItem(editedItem.id);
+                renderGallery();
+                showToast("Revisi foto berhasil diterapkan!", "success");
+
+            } catch (error) {
+                const msg = error?.message || "Gagal merevisi foto. Silakan coba lagi.";
+                showInlineError(msg);
+                showToast(msg, "error");
+            } finally {
+                setLoadingState(false);
+            }
+        }
+
+        /* =========================================================
+           MANAJEMEN STATE TAMPILAN & GALERI
+           ========================================================= */
+        function setLoadingState(loading, title = "", subtitle = "") {
+            appState.isGenerating = loading;
+            dom.btnGenerate.disabled = loading;
+            dom.btnApplyEdit.disabled = loading;
+
+            if (loading) {
+                dom.loadingStepTitle.textContent = title;
+                dom.loadingStepSubtitle.textContent = subtitle;
+                dom.loadingStage.classList.remove("hidden");
+                dom.btnGenerateText.textContent = "Sedang Memotret...";
+                dom.stageStatusDot.className = "w-2.5 h-2.5 rounded-full bg-indigo-500 animate-ping";
+                dom.stageStatusTitle.textContent = "Memproses di Studio AI...";
+            } else {
+                dom.loadingStage.classList.add("hidden");
+                dom.btnGenerateText.textContent = "Buat Foto Studio";
+                const activeItem = appState.gallery.find(i => i.id === appState.activeItemId);
+                if (activeItem) {
+                    dom.stageStatusDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
+                    dom.stageStatusTitle.textContent = `${activeItem.styleName} • ${activeItem.ratio}`;
+                } else {
+                    dom.stageStatusDot.className = "w-2.5 h-2.5 rounded-full bg-slate-300";
+                    dom.stageStatusTitle.textContent = "Preview Studio";
+                }
+            }
+        }
+
+        function selectGalleryItem(itemId) {
+            const item = appState.gallery.find(i => i.id === itemId);
+            if (!item) return;
+
+            appState.activeItemId = item.id;
+            appState.viewingBefore = false;
+
+            dom.emptyStage.classList.add("hidden");
+            dom.resultStage.classList.remove("hidden");
+            dom.resultActionsBar.classList.remove("hidden");
+
+            dom.resultImage.src = item.imageUrl;
+            dom.usedPromptPreview.textContent = item.finalPrompt;
+            dom.stageStatusDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
+            dom.stageStatusTitle.textContent = `${item.styleName} • ${item.ratio}`;
+
+            if (item.sourceImageDataUrl) {
+                dom.compareToggleWrap.classList.remove("hidden");
+                updateCompareButtons();
+            } else {
+                dom.compareToggleWrap.classList.add("hidden");
+            }
+
+            renderGallery();
+        }
+
+        function updateCompareButtons() {
+            const activeItem = appState.gallery.find(i => i.id === appState.activeItemId);
+            if (!activeItem || !activeItem.sourceImageDataUrl) return;
+
+            if (appState.viewingBefore) {
+                dom.resultImage.src = activeItem.sourceImageDataUrl;
+                dom.btnShowBefore.className = "px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-slate-900 shadow-sm transition-all";
+                dom.btnShowAfter.className = "px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition-all";
+            } else {
+                dom.resultImage.src = activeItem.imageUrl;
+                dom.btnShowAfter.className = "px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-slate-900 shadow-sm transition-all";
+                dom.btnShowBefore.className = "px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition-all";
+            }
+        }
+
+        function renderGallery() {
+            if (appState.gallery.length === 0) {
+                dom.gallerySection.classList.add("hidden");
+                return;
+            }
+
+            dom.gallerySection.classList.remove("hidden");
+            dom.galleryCount.textContent = appState.gallery.length;
+            dom.galleryStrip.innerHTML = "";
+
+            appState.gallery.forEach(item => {
+                const isActive = item.id === appState.activeItemId;
+                const thumbBtn = document.createElement("button");
+                thumbBtn.type = "button";
+                thumbBtn.className = `relative shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border-2 transition-all ${
+                    isActive
+                        ? "border-indigo-600 ring-2 ring-indigo-600/20 scale-[1.02]"
+                        : "border-slate-200 hover:border-slate-400 opacity-80 hover:opacity-100"
+                }`;
+                thumbBtn.innerHTML = `<img src="${item.imageUrl}" alt="Thumbnail hasil" class="w-full h-full object-cover">`;
+                thumbBtn.addEventListener("click", () => selectGalleryItem(item.id));
+                dom.galleryStrip.appendChild(thumbBtn);
+            });
+        }
+
+        /* =========================================================
+           AKSI: UNDUH, SALIN PROMPT, RESET, API KEY MODAL
+           ========================================================= */
+        function downloadActiveImage() {
+            const activeItem = appState.gallery.find(i => i.id === appState.activeItemId);
+            if (!activeItem) return;
+
+            const ext = activeItem.mimeType && activeItem.mimeType.includes("jpeg") ? "jpg" : "png";
+            const link = document.createElement("a");
+            const safeSlug = activeItem.simplePrompt
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/^-|-$/g, "")
+                .slice(0, 28) || "produk-umkm";
+            link.href = activeItem.imageUrl;
+            link.download = `studioumkm-${safeSlug}.${ext}`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast("Foto produk sedang diunduh!", "success");
+        }
+
+        function copyActivePrompt() {
+            const activeItem = appState.gallery.find(i => i.id === appState.activeItemId);
+            if (!activeItem) return;
+
+            const tempTextarea = document.createElement("textarea");
+            tempTextarea.value = activeItem.finalPrompt;
+            tempTextarea.style.position = "fixed";
+            tempTextarea.style.left = "-9999px";
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            try {
+                document.execCommand("copy");
+                showToast("Prompt studio disalin ke clipboard!", "success");
+            } catch (_) {
+                showToast("Gagal menyalin prompt.", "error");
+            }
+            document.body.removeChild(tempTextarea);
+        }
+
+        function resetStudio() {
+            dom.promptInput.value = "";
+            dom.editInput.value = "";
+            clearUploadedImage();
+            hideInlineError();
+            appState.selectedStyleId = "minimalist";
+            appState.selectedRatio = "1:1";
+            dom.selectedStyleLabel.textContent = "Minimalis Bersih";
+            renderStyleGrid();
+            updateRatioButtons();
+            showToast("Pengaturan studio dikembalikan ke awal.", "info");
+        }
+
+        function openApiKeyModal() {
+            dom.customApiKeyInput.value = appState.customApiKey;
+            dom.apiKeyModal.classList.remove("hidden");
+            dom.customApiKeyInput.focus();
+        }
+
+        function closeApiKeyModal() {
+            dom.apiKeyModal.classList.add("hidden");
+        }
+
+        /* =========================================================
+           EVENT LISTENERS & INISIALISASI
+           ========================================================= */
+        function initApp() {
+            // Pulihkan API key kustom jika pengguna pernah menyimpannya di sesi sebelumnya
+            try {
+                const savedKey = localStorage.getItem("studioumkm_custom_api_key");
+                if (savedKey) appState.customApiKey = savedKey;
+            } catch (_) {}
+
+            renderStyleGrid();
+            updateRatioButtons();
+
+            // Contoh prompt simpel (chips)
+            document.querySelectorAll(".prompt-chip").forEach(chip => {
+                chip.addEventListener("click", () => {
+                    dom.promptInput.value = chip.dataset.prompt;
+                    dom.promptInput.focus();
+                });
+            });
+
+            // Upload area klik & drag-drop
+            dom.uploadDropzone.addEventListener("click", (e) => {
+                if (e.target.closest("#btnRemoveUpload")) return;
+                dom.fileInput.click();
+            });
+
+            dom.fileInput.addEventListener("change", (e) => {
+                if (e.target.files && e.target.files[0]) {
+                    processUploadedFile(e.target.files[0]);
+                }
+            });
+
+            dom.uploadDropzone.addEventListener("dragover", (e) => {
+                e.preventDefault();
+                dom.uploadDropzone.classList.add("border-indigo-500", "bg-indigo-50/50");
+            });
+
+            dom.uploadDropzone.addEventListener("dragleave", () => {
+                dom.uploadDropzone.classList.remove("border-indigo-500", "bg-indigo-50/50");
+            });
+
+            dom.uploadDropzone.addEventListener("drop", (e) => {
+                e.preventDefault();
+                dom.uploadDropzone.classList.remove("border-indigo-500", "bg-indigo-50/50");
+                if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                    processUploadedFile(e.dataTransfer.files[0]);
+                }
+            });
+
+            dom.btnRemoveUpload.addEventListener("click", (e) => {
+                e.stopPropagation();
+                clearUploadedImage();
+                showToast("Foto produk dihapus.", "info");
+            });
+
+            // Pemilih rasio foto
+            dom.ratioGrid.querySelectorAll(".ratio-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    appState.selectedRatio = btn.dataset.ratio;
+                    updateRatioButtons();
+                });
+            });
+
+            // Tombol Generate & Shortcut Ctrl/Cmd + Enter
+            dom.btnGenerate.addEventListener("click", generateProductPhoto);
+            dom.promptInput.addEventListener("keydown", (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+                    e.preventDefault();
+                    generateProductPhoto();
+                }
+            });
+
+            // Aksi hasil foto
+            dom.btnDownload.addEventListener("click", downloadActiveImage);
+            dom.btnRegenerate.addEventListener("click", generateProductPhoto);
+            dom.btnCopyPrompt.addEventListener("click", copyActivePrompt);
+            dom.btnResetAll.addEventListener("click", resetStudio);
+            dom.btnDismissError.addEventListener("click", hideInlineError);
+
+            // Toggle Sebelum/Sesudah
+            dom.btnShowAfter.addEventListener("click", () => {
+                appState.viewingBefore = false;
+                updateCompareButtons();
+            });
+            dom.btnShowBefore.addEventListener("click", () => {
+                appState.viewingBefore = true;
+                updateCompareButtons();
+            });
+
+            // Form Revisi Cepat
+            dom.editForm.addEventListener("submit", (e) => {
+                e.preventDefault();
+                applyQuickEdit(dom.editInput.value);
+            });
+
+            // Chip Revisi 1 Klik
+            document.querySelectorAll(".quick-edit-chip").forEach(chip => {
+                chip.addEventListener("click", () => {
+                    applyQuickEdit(chip.dataset.edit);
+                });
+            });
+
+            // Lightbox Zoom
+            dom.resultImage.addEventListener("click", () => {
+                if (!dom.resultImage.src) return;
+                dom.lightboxImg.src = dom.resultImage.src;
+                dom.lightboxModal.classList.remove("hidden");
+            });
+
+            dom.btnCloseLightbox.addEventListener("click", () => {
+                dom.lightboxModal.classList.add("hidden");
+            });
+
+            dom.lightboxModal.addEventListener("click", (e) => {
+                if (e.target === dom.lightboxModal) {
+                    dom.lightboxModal.classList.add("hidden");
+                }
+            });
+
+            // Modal Pengaturan API Key
+            dom.btnOpenApiModal.addEventListener("click", openApiKeyModal);
+            dom.btnCloseApiModal.addEventListener("click", closeApiKeyModal);
+            dom.apiKeyModal.addEventListener("click", (e) => {
+                if (e.target === dom.apiKeyModal) closeApiKeyModal();
+            });
+
+            dom.btnSaveApiKey.addEventListener("click", () => {
+                const val = dom.customApiKeyInput.value.trim();
+                appState.customApiKey = val;
+                try {
+                    if (val) {
+                        localStorage.setItem("studioumkm_custom_api_key", val);
+                    } else {
+                        localStorage.removeItem("studioumkm_custom_api_key");
+                    }
+                } catch (_) {}
+                closeApiKeyModal();
+                hideInlineError();
+                showToast(val ? "API Key tersimpan!" : "Beralih ke mode API otomatis.", "success");
+            });
+
+            dom.btnClearApiKey.addEventListener("click", () => {
+                appState.customApiKey = "";
+                dom.customApiKeyInput.value = "";
+                try {
+                    localStorage.removeItem("studioumkm_custom_api_key");
+                } catch (_) {}
+                closeApiKeyModal();
+                showToast("Menggunakan mode API otomatis.", "info");
+            });
+
+            // Tutup modal dengan tombol Escape
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") {
+                    dom.lightboxModal.classList.add("hidden");
+                    dom.apiKeyModal.classList.add("hidden");
+                }
+            });
+        }
+
+        // Jalankan inisialisasi setelah halaman siap
+        window.addEventListener("DOMContentLoaded", initApp);
+    </script>
+</body>
+</html>
